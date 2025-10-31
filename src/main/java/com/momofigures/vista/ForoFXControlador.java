@@ -1,7 +1,7 @@
 package com.momofigures.vista;
 
 import com.momofigures.dao.impl.ForoDAOImpl;
-import com.momofigures.modelo.Foro; // 🚨 CAMBIADO DE 'Foro' A 'Publicacion'
+import com.momofigures.modelo.Foro;
 import com.momofigures.utiles.SesionUsuario;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -11,14 +11,19 @@ import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.stage.Modality; // Para la ventana modal
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public class ForoFXControlador {
+
+    private static final Logger logger = LoggerFactory.getLogger(ForoFXControlador.class);
 
     @FXML private TabPane tabForo;
     @FXML private VBox listaPublicacionesContainer;
@@ -125,7 +130,7 @@ public class ForoFXControlador {
             cargarPublicaciones(null); 
 
         } catch (Exception e) {
-            System.err.println("Error al abrir la ventana de creación de publicación: " + e.getMessage());
+            logger.error("Error al abrir la ventana de creación de publicación: {}", e.getMessage(), e);
         }
     }
 
@@ -147,7 +152,7 @@ public class ForoFXControlador {
             stage.setTitle("EMPRESA MOMO - Discusión #" + idPublicacion);
             
         } catch (IOException e) {
-            System.err.println("Error al cargar la vista de Detalle de Publicación: " + e.getMessage());
+            logger.error("Error al cargar la vista de Detalle de Publicación: {}", e.getMessage(), e);
             Alert alert = new Alert(Alert.AlertType.ERROR, "No se pudo cargar el detalle del tema.");
             alert.showAndWait();
         }
@@ -172,7 +177,7 @@ public class ForoFXControlador {
             stage.setTitle("EMPRESA MOMO - Carrito de Compras");
 
         } catch (IOException e) {
-            System.err.println("Error al cargar la vista del Carrito: " + e.getMessage());
+            logger.error("Error al cargar la vista del Carrito: {}", e.getMessage(), e);
             Alert alert = new Alert(Alert.AlertType.ERROR, "No se pudo cargar la vista del Carrito.");
             alert.showAndWait();
         }
@@ -194,7 +199,7 @@ public class ForoFXControlador {
             stage.setTitle("EMPRESA MOMO - Catálogo Principal");
 
         } catch (IOException e) {
-            System.err.println("Error al cargar la vista del Catálogo: " + e.getMessage());
+            logger.error("Error al cargar la vista del Catálogo: {}", e.getMessage(), e);
             Alert alert = new Alert(Alert.AlertType.ERROR, "No se pudo cargar la vista principal (Catálogo).");
             alert.showAndWait();
         }

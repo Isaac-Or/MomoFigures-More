@@ -3,9 +3,12 @@ package com.momofigures.utiles;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.nio.charset.StandardCharsets;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Hasher {
 
+    private static final Logger logger = LoggerFactory.getLogger(Hasher.class);
 
     public static String hashSimple(String password) {
         try {
@@ -30,7 +33,7 @@ public class Hasher {
             
         } catch (NoSuchAlgorithmException e) {
             // Este error solo ocurriría si el sistema Java no soporta SHA-256
-            System.err.println("Error de algoritmo de hashing: " + e.getMessage());
+            logger.error("Error de algoritmo de hashing: {}", e.getMessage(), e);
             return null; // Retorna null en caso de fallo crítico
         }
     }

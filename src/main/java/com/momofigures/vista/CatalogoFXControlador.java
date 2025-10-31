@@ -22,8 +22,13 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.io.InputStream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CatalogoFXControlador {
+    
+    private static final Logger logger = LoggerFactory.getLogger(CatalogoFXControlador.class);
+    
     // Componentes de la UI
     @FXML private TextField txtBusqueda;
     @FXML private FlowPane catalogoContainer; 
@@ -34,7 +39,7 @@ public class CatalogoFXControlador {
 
     @FXML
     public void initialize() {
-        System.out.println("Cargando catálogo...");
+        logger.info("Cargando catálogo...");
         
         cargarProductos(catalogoController.obtenerCatalogo(), catalogoContainer);
         cargarProductos(catalogoController.obtenerCatalogo(), preventasContainer); 
@@ -109,10 +114,9 @@ public class CatalogoFXControlador {
         // Bloque de carga de imagen
         if (imagenRuta != null && !imagenRuta.isEmpty()) {
             String rutaCompleta = "/imagenes/" + imagenRuta;
-            InputStream inputStream = getClass().getResourceAsStream(rutaCompleta);
-
-            if (inputStream != null) {
-                try {
+            
+            try (InputStream inputStream = getClass().getResourceAsStream(rutaCompleta)) {
+                if (inputStream != null) {
                     ImageView imageView = new ImageView();
                     Image imagen = new Image(inputStream);
                     imageView.setImage(imagen);
@@ -123,13 +127,13 @@ public class CatalogoFXControlador {
                     VBox imageWrapper = new VBox(imageView);
                     imageWrapper.setAlignment(Pos.CENTER);
                     card.getChildren().add(imageWrapper);
-                } catch (Exception e) {
-                    System.err.println("Error al cargar la imagen: " + imagenRuta + " - " + e.getMessage());
-                    card.getChildren().add(crearPlaceholder("[IMG - ERROR]"));
+                } else {
+                    logger.error("Ruta no encontrada: {}", rutaCompleta);
+                    card.getChildren().add(crearPlaceholder("[IMG - RUTA NO ENCONTRADA]"));
                 }
-            } else {
-                System.err.println("Ruta no encontrada: " + rutaCompleta);
-                card.getChildren().add(crearPlaceholder("[IMG - RUTA NO ENCONTRADA]"));
+            } catch (Exception e) {
+                logger.error("Error al cargar la imagen {} - {}", imagenRuta, e.getMessage(), e);
+                card.getChildren().add(crearPlaceholder("[IMG - ERROR]"));
             }
         } else {
             card.getChildren().add(crearPlaceholder("[SIN IMAGEN]"));
@@ -181,12 +185,8 @@ public class CatalogoFXControlador {
             stage.setTitle("Detalle de Producto: " + producto.getNombre());
             stage.show();
             
-
-            
-            
         } catch (IOException e) {
-            System.err.println("Error al cargar la ventana de detalle (/vista/DetalleProducto.fxml): " + e.getMessage());
-            e.printStackTrace();
+            logger.error("Error al cargar la ventana de detalle (/vista/DetalleProducto.fxml): {}", e.getMessage(), e);
         }
     }
     @FXML
@@ -203,8 +203,7 @@ private void irAlCarrito() {
         stage.setTitle("EMPRESA MOMO - Carrito de Compras");
 
         } catch (IOException e) {
-            System.err.println("Error al cargar la vista del carrito: " + e.getMessage());
-            e.printStackTrace();
+            logger.error("Error al cargar la vista del carrito: {}", e.getMessage(), e);
         }
         }
         private void actualizarEstadoBotonLogin() {
@@ -223,7 +222,7 @@ private void irAlCarrito() {
             stage.getScene().setRoot(loginRoot); 
             stage.setTitle("EMPRESA MOMO - Iniciar Sesión");
         } catch (IOException e) {
-            System.err.println("Error al cargar la vista de Login: " + e.getMessage());
+            logger.error("Error al cargar la vista de Login: {}", e.getMessage(), e);
         }
     }
     @FXML
@@ -241,8 +240,7 @@ private void irAlForo() {
         stage.setTitle("EMPRESA MOMO - Foro de la Comunidad");
 
     } catch (IOException e) {
-        System.err.println("Error al cargar la vista del Foro (/vista/Foro.fxml): " + e.getMessage());
-        e.printStackTrace();
+        logger.error("Error al cargar la vista del Foro (/vista/Foro.fxml): {}", e.getMessage(), e);
         Alert alert = new Alert(Alert.AlertType.ERROR, "No se pudo cargar la vista del Foro.");
         alert.showAndWait();
     }

@@ -9,8 +9,13 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ProductoDAOImpl implements ProductoDAO {
+
+    private static final Logger logger = LoggerFactory.getLogger(ProductoDAOImpl.class);
+    
     private Producto mapearProducto(ResultSet rs) throws SQLException {
         Producto p = new Producto();
         p.setIdProducto(rs.getInt("id_producto"));
@@ -23,7 +28,6 @@ public class ProductoDAOImpl implements ProductoDAO {
         return p;
     }
     
-    // Implementación de obtenerTodos
     @Override
     public List<Producto> obtenerTodos() {
         List<Producto> productos = new ArrayList<>();
@@ -37,30 +41,28 @@ public class ProductoDAOImpl implements ProductoDAO {
                 productos.add(mapearProducto(rs));
             }
         } catch (SQLException e) {
-            System.err.println("Error al obtener todos los productos: " + e.getMessage());
+            logger.error("Error al obtener todos los productos: {}", e.getMessage(), e);
         } finally {
             ConexionBD.cerrarConexion(conn);
         }
         return productos;
     }
     
-    // Implementación de buscarPorNombre
     @Override
     public List<Producto> buscarPorNombre(String nombre) {
         List<Producto> productos = new ArrayList<>();
-        // LIKE para buscar coincidencias parciales
         String SQL = "SELECT * FROM PRODUCTO WHERE nombre LIKE ? AND disponibilidad > 0";
         Connection conn = null;
         try {
             conn = ConexionBD.obtenerConexion();
             PreparedStatement ps = conn.prepareStatement(SQL);
-            ps.setString(1, "%" + nombre + "%"); // % permite la búsqueda parcial
+            ps.setString(1, "%" + nombre + "%");
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 productos.add(mapearProducto(rs));
             }
         } catch (SQLException e) {
-            System.err.println("Error al buscar productos por nombre: " + e.getMessage());
+            logger.error("Error al buscar productos por nombre: {}", e.getMessage(), e);
         } finally {
             ConexionBD.cerrarConexion(conn);
         }

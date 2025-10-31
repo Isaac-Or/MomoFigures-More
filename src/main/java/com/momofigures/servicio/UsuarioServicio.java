@@ -17,7 +17,8 @@ public class UsuarioServicio {
         }
 
         // Aplica seguridad. Hashea la contraseña
-        String hashedPassword = SeguridadUtil.hashPassword(usuario.getPasswordHash());
+        String plainPassword = usuario.getPasswordHash();
+        String hashedPassword = SeguridadUtil.hashPassword(plainPassword);
         usuario.setPasswordHash(hashedPassword);
 
         // Persiste el usuari

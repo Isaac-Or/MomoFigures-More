@@ -8,9 +8,13 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class UsuarioDAOImpl implements UsuarioDAO {
 
+    private static final Logger logger = LoggerFactory.getLogger(UsuarioDAOImpl.class);
+    
     private static final String INSERT_SQL = 
             "INSERT INTO USUARIO (nombre, apellido, telefono, email, passwordHash) VALUES (?, ?, ?, ?, ?)";
     private static final String SELECT_BY_EMAIL_SQL = 
@@ -48,7 +52,7 @@ public class UsuarioDAOImpl implements UsuarioDAO {
                 }
             }
         } catch (SQLException e) {
-            System.err.println("Error al registrar usuario: " + e.getMessage());
+            logger.error("Error al registrar usuario: {}", e.getMessage(), e);
         } finally {
             ConexionBD.cerrarRecursos(conn, ps, rs);
         }
@@ -79,7 +83,7 @@ public class UsuarioDAOImpl implements UsuarioDAO {
                 usuario.setPasswordHash(rs.getString("passwordHash"));
             }
         } catch (SQLException e) {
-            System.err.println("Error al buscar usuario por email: " + e.getMessage());
+            logger.error("Error al buscar usuario por email: {}", e.getMessage(), e);
         } finally {
             ConexionBD.cerrarRecursos(conn, ps, rs);
         }
@@ -108,7 +112,7 @@ public class UsuarioDAOImpl implements UsuarioDAO {
                 usuario.setEmail(rs.getString("email"));
             }
         } catch (SQLException e) {
-            System.err.println("Error al intentar autenticar: " + e.getMessage());
+            logger.error("Error al intentar autenticar: {}", e.getMessage(), e);
         } finally {
             ConexionBD.cerrarRecursos(conn, ps, rs);
         }

@@ -16,7 +16,12 @@ import java.io.IOException;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public class DetallePublicacionFXControlador {
+
+    private static final Logger logger = LoggerFactory.getLogger(DetallePublicacionFXControlador.class);
 
     @FXML private Label lblTitulo;
     @FXML private Label lblContenido;
@@ -126,7 +131,7 @@ public class DetallePublicacionFXControlador {
             stage.getScene().setRoot(root);
             stage.setTitle("EMPRESA MOMO - Foro");
         } catch (IOException e) {
-            System.err.println("Error al cargar la vista del Foro: " + e.getMessage());
+            logger.error("Error al cargar la vista del Foro: {}", e.getMessage(), e);
         }
     }
     
@@ -143,7 +148,7 @@ public class DetallePublicacionFXControlador {
             stage.getScene().setRoot(root);
             stage.setTitle("EMPRESA MOMO - Carrito de Compras");
         } catch (IOException e) {
-            System.err.println("Error al cargar la vista del Carrito: " + e.getMessage());
+            logger.error("Error al cargar la vista del Carrito: {}", e.getMessage(), e);
         }
     }
 
@@ -155,7 +160,7 @@ public class DetallePublicacionFXControlador {
             stage.getScene().setRoot(root);
             stage.setTitle("EMPRESA MOMO - Catálogo Principal");
         } catch (IOException e) {
-            System.err.println("Error al cargar la vista del Catálogo: " + e.getMessage());
+            logger.error("Error al cargar la vista del Catálogo: {}", e.getMessage(), e);
         }
     }
 }

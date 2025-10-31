@@ -15,8 +15,12 @@ import javafx.scene.layout.FlowPane;
 import javafx.stage.Stage;
 import java.io.IOException;
 import java.io.InputStream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class DetalleProductoFXControlador {
+
+    private static final Logger logger = LoggerFactory.getLogger(DetalleProductoFXControlador.class);
 
     // Componentes FXML del Detalle
     @FXML private ImageView imgProducto;
@@ -67,10 +71,10 @@ public class DetalleProductoFXControlador {
                     Image imagen = new Image(inputStream);
                     imgProducto.setImage(imagen);
                 } catch (Exception e) {
-                    System.err.println("Error al cargar la imagen: " + e.getMessage());
+                    logger.error("Error al cargar la imagen: {}", e.getMessage(), e);
                 }
             } else {
-                System.err.println("Imagen no encontrada en recursos: " + rutaCompleta);
+                logger.error("Imagen no encontrada en recursos: {}", rutaCompleta);
             }
         }
     }
@@ -89,8 +93,7 @@ public class DetalleProductoFXControlador {
             stage.getScene().setRoot(catalogoRoot);
             stage.setTitle("EMPRESA MOMO - Catálogo Principal");
         } catch (IOException e) {
-            System.err.println("Error al cargar la vista del catálogo: " + e.getMessage());
-            e.printStackTrace();
+            logger.error("Error al cargar la vista del catálogo: {}", e.getMessage(), e);
         }
     }
 
@@ -120,22 +123,25 @@ public class DetalleProductoFXControlador {
                 // Mostrar feedback de éxito
                 lblEstadoCarrito.setText(" ¡" + cantidad + "x " + productoActual.getNombre() + " añadido al carrito!");
                 lblEstadoCarrito.setStyle("-fx-text-fill: green; -fx-font-weight: bold;");
+                logger.info("Producto añadido al carrito. Usuario: {}, Producto ID: {}, Cantidad: {}", idUsuario, idProducto, cantidad);
 
             } else {
                 // Mostrar error si la cantidad es 0 o negativa
                 lblEstadoCarrito.setText(" La cantidad debe ser mayor a cero.");
                 lblEstadoCarrito.setStyle("-fx-text-fill: orange;");
+                logger.warn("Intento de agregar cantidad no válida (<= 0) al carrito. Producto ID: {}", idProducto);
             }
         } catch (NumberFormatException e) {
             lblEstadoCarrito.setText(" Error: Cantidad no válida.");
             lblEstadoCarrito.setStyle("-fx-text-fill: red;");
+            logger.error("Error de formato al ingresar cantidad en el carrito: {}", txtCantidad.getText());
         }
     }
 
     @FXML
     private void verEnForos() {
         // Lógica para abrir un enlace o pestaña de foros
-        System.out.println("Abriendo foros para: " + productoActual.getNombre());
+        logger.info("Abriendo foros para producto: {}", productoActual.getNombre());
     }
     
     @FXML
@@ -156,8 +162,7 @@ public class DetalleProductoFXControlador {
             stage.setTitle("EMPRESA MOMO - Carrito de Compras");
 
         } catch (IOException e) {
-            System.err.println("Error al cargar la vista del carrito desde DetalleProducto: " + e.getMessage());
-            e.printStackTrace();
+            logger.error("Error al cargar la vista del carrito desde DetalleProducto: {}", e.getMessage(), e);
         }
     }
 }

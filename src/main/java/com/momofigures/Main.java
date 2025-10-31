@@ -6,8 +6,12 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import java.io.IOException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Main extends Application {
+
+    private static final Logger logger = LoggerFactory.getLogger(Main.class);
 
     @Override
     public void start(Stage primaryStage) {
@@ -22,8 +26,8 @@ public class Main extends Application {
             primaryStage.show();
 
         } catch (IOException e) {
+            logger.error("Error al cargar el archivo FXML: {}", e.getMessage(), e);
             e.printStackTrace();
-            System.err.println("Error al cargar el archivo FXML: " + e.getMessage());
         }
     }
 

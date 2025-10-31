@@ -12,8 +12,12 @@ import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class LoginFXControlador {
+
+    private static final Logger logger = LoggerFactory.getLogger(LoginFXControlador.class);
 
     @FXML private TextField txtEmail;
     @FXML private PasswordField txtPassword;
@@ -37,7 +41,7 @@ public class LoginFXControlador {
 
         if (exito) {
             lblMensajeError.setText("");
-            System.out.println("Login exitoso. Redirigiendo al Catálogo.");
+            logger.info("Login exitoso. Redirigiendo al Catálogo.");
             navegarAlCatalogo();
         } else {
             lblMensajeError.setText("Credenciales incorrectas o usuario no encontrado.");
@@ -45,7 +49,7 @@ public class LoginFXControlador {
     }
     
     @FXML private void handleRegistro() {
-            System.out.println("Navegando a la vista de Registro...");
+            logger.info("Navegando a la vista de Registro...");
             try {
             Stage stage = (Stage) txtEmail.getScene().getWindow();
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/vista/Registro.fxml"));
@@ -53,12 +57,12 @@ public class LoginFXControlador {
             stage.getScene().setRoot(registroRoot); 
             stage.setTitle("EMPRESA MOMO - Registro de Usuarios");
         } catch (IOException e) {
-            System.err.println("Error al cargar la vista de Registro: " + e.getMessage());
+            logger.error("Error al cargar la vista de Registro: {}", e.getMessage(), e);
         }
     }
     
     @FXML private void handleRecuperar() {
-        System.out.println("Navegando a la vista de Recuperar Contraseña...");
+        logger.info("Navegando a la vista de Recuperar Contraseña...");
     }
 
     private void navegarAlCatalogo() {
@@ -69,7 +73,7 @@ public class LoginFXControlador {
             stage.getScene().setRoot(catalogoRoot); 
             stage.setTitle("EMPRESA MOMO - Catálogo Principal");
         } catch (IOException e) {
-            System.err.println("Error al cargar la vista del catálogo: " + e.getMessage());
+            logger.error("Error al cargar la vista del catálogo: {}", e.getMessage(), e);
             Alert alert = new Alert(Alert.AlertType.ERROR, "No se pudo cargar la vista principal.");
             alert.showAndWait();
         }

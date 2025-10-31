@@ -8,8 +8,12 @@ import javafx.scene.control.*;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class RegistroFXControlador {
+
+    private static final Logger logger = LoggerFactory.getLogger(RegistroFXControlador.class);
 
     @FXML private TextField txtNombre;
     @FXML private TextField txtApellido;
@@ -59,8 +63,10 @@ public class RegistroFXControlador {
         } else if (idNuevoUsuario == -1) {
              // Fallo en la BD
              lblMensajeError.setText("El correo electrónico ya está registrado o hay un error de conexión.");
+             logger.warn("Intento de registro con email ya existente o error de BD para email: {}", email);
         } else {
              lblMensajeError.setText("Error al registrar. Intenta con otro correo.");
+             logger.error("Fallo desconocido al registrar nuevo usuario con email: {}", email);
         }
     }
     
@@ -73,7 +79,7 @@ public class RegistroFXControlador {
             stage.getScene().setRoot(loginRoot); 
             stage.setTitle("EMPRESA MOMO - Iniciar Sesión");
         } catch (IOException e) {
-            System.err.println("Error al cargar la vista de Login: " + e.getMessage());
+            logger.error("Error al cargar la vista de Login: {}", e.getMessage(), e);
         }
     }
     

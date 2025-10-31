@@ -9,8 +9,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CarritoDAOImpl implements CarritoDAO {
+
+    private static final Logger logger = LoggerFactory.getLogger(CarritoDAOImpl.class);
 
     // Helper para cerrar recursos
     private void cerrarRecursos(Connection conn, PreparedStatement ps, ResultSet rs) {
@@ -47,12 +51,12 @@ public class CarritoDAOImpl implements CarritoDAO {
             conn.commit(); // Confirmar la transacción
 
         } catch (SQLException e) {
-            System.err.println("Error al agregar/actualizar ítem del carrito: " + e.getMessage());
+            logger.error("Error al agregar/actualizar ítem del carrito: {}", e.getMessage(), e);
             if (conn != null) {
                 try {
                     conn.rollback(); // Deshacer en caso de error
                 } catch (SQLException ex) {
-                    System.err.println("Error al realizar rollback: " + ex.getMessage());
+                    logger.error("Error al realizar rollback: {}", ex.getMessage(), ex);
                 }
             }
         } finally {
@@ -95,7 +99,7 @@ public class CarritoDAOImpl implements CarritoDAO {
                 items.add(item);
             }
         } catch (SQLException e) {
-            System.err.println("Error al obtener ítems del carrito: " + e.getMessage());
+            logger.error("Error al obtener ítems del carrito: {}", e.getMessage(), e);
         } finally {
             cerrarRecursos(conn, ps, rs);
         }
@@ -115,7 +119,7 @@ public class CarritoDAOImpl implements CarritoDAO {
             ps.setInt(3, idProducto);
             ps.executeUpdate();
         } catch (SQLException e) {
-            System.err.println("Error al actualizar cantidad del carrito: " + e.getMessage());
+            logger.error("Error al actualizar cantidad del carrito: {}", e.getMessage(), e);
         } finally {
             cerrarRecursos(conn, ps, null);
         }
@@ -133,7 +137,7 @@ public class CarritoDAOImpl implements CarritoDAO {
             ps.setInt(2, idProducto);
             ps.executeUpdate();
         } catch (SQLException e) {
-            System.err.println("Error al eliminar ítem del carrito: " + e.getMessage());
+            logger.error("Error al eliminar ítem del carrito: {}", e.getMessage(), e);
         } finally {
             cerrarRecursos(conn, ps, null);
         }
@@ -150,7 +154,7 @@ public class CarritoDAOImpl implements CarritoDAO {
             ps.setInt(1, idUsuario);
             ps.executeUpdate();
         } catch (SQLException e) {
-            System.err.println("Error al limpiar el carrito: " + e.getMessage());
+            logger.error("Error al limpiar el carrito: {}", e.getMessage(), e);
         } finally {
             cerrarRecursos(conn, ps, null);
         }

@@ -17,8 +17,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CarritoFXControlador {
+
+    private static final Logger logger = LoggerFactory.getLogger(CarritoFXControlador.class);
 
     //  Atributos FXML
     @FXML private GridPane gridCarritoItems;
@@ -41,6 +45,7 @@ public class CarritoFXControlador {
             lblMensajeError.setStyle("-fx-text-fill: red; -fx-font-weight: bold;");
             lblTotal.setText("S/0.00");
             lblSubtotal.setText("S/0.00");
+            logger.warn("Intento de acceder al carrito sin sesión iniciada.");
         }
     }
 
@@ -109,6 +114,7 @@ public class CarritoFXControlador {
                 rowIndex++;
             }
         } else {
+            logger.info("El carrito del usuario {} está vacío.", idUsuario);
             Label lblVacio = new Label("Tu carrito está vacío. ¡Añade productos!");
             lblVacio.setStyle("-fx-font-style: italic;");
             gridCarritoItems.add(lblVacio, 0, rowIndex, 6, 1);
@@ -130,10 +136,10 @@ public class CarritoFXControlador {
                     Image imagen = new Image(inputStream);
                     imageView.setImage(imagen);
                 } else {
-                    System.err.println("Miniatura no encontrada en recursos: " + rutaCompleta);
+                    logger.error("Miniatura no encontrada en recursos: {}", rutaCompleta);
                 }
             } catch (IOException e) {
-                System.err.println("Error al cargar imagen: " + e.getMessage());
+                logger.error("Error al cargar imagen: {}", e.getMessage(), e);
             }
         }
         return imageView;
@@ -163,7 +169,7 @@ public class CarritoFXControlador {
             stage.getScene().setRoot(catalogoRoot); 
             stage.setTitle("EMPRESA MOMO - Catálogo Principal");
         } catch (IOException e) {
-            System.err.println("Error al cargar la vista del catálogo: " + e.getMessage());
+            logger.error("Error al cargar la vista del catálogo: {}", e.getMessage(), e);
         }
     }
     
@@ -173,6 +179,7 @@ public class CarritoFXControlador {
         
         if (!sesion.isLogueado()) {
             lblMensajeError.setText(" Acceso denegado: Debes iniciar sesión para proceder al pago.");
+            logger.warn("Intento de proceder al pago sin sesión iniciada.");
             return;
         }
 
@@ -181,6 +188,7 @@ public class CarritoFXControlador {
         List<ItemCarrito> items = carritoController.obtenerItems(idUsuario); 
         if (items == null || items.isEmpty()) {
              lblMensajeError.setText("El carrito está vacío.");
+             logger.warn("Intento de proceder al pago con el carrito vacío.");
              return;
         }
         
@@ -190,16 +198,18 @@ public class CarritoFXControlador {
             int idPedido = pedidoDAO.crearPedido(idUsuario, total, items); 
 
             if (idPedido > 0) {
-                System.out.println("Pedido FINALIZADO con ID: " + idPedido);
+                logger.info("Pedido FINALIZADO con ID: {}", idPedido);
                 lblMensajeError.setText("");
                 mostrarConfirmacion(idPedido);
                 
-                cargarItemsCarrito(); 
+                cargarItemsCarrito(); // Vuelve a cargar para mostrar el carrito limpio o vacío
                 
             } else {
+
                 lblMensajeError.setText("Error al procesar el pedido. Fallo en la transacción de BD.");
             }
         } catch (NumberFormatException | StringIndexOutOfBoundsException e) {
+             logger.error("Error en el cálculo del total o formato de precio: {}", e.getMessage(), e);
              lblMensajeError.setText("Error en el cálculo del total o formato de precio.");
         }
     }
@@ -211,7 +221,6 @@ public class CarritoFXControlador {
         alert.setContentText("Tu número de pedido es: #" + idPedido + 
                              "\nAhora serás dirigido al catálogo.");
         alert.showAndWait();
-        
-        regresarAlCatalogo();
+
     }
 }

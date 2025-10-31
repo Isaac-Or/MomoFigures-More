@@ -10,7 +10,6 @@ import java.util.List;
 
 public class ForoDAOImpl implements ForoDAO {
 
-    // obtener últimas publicaciones
     @Override
     public List<Foro> obtenerUltimasPublicaciones() {
         String SQL = "SELECT TOP 15 FP.id_publicacion, FP.titulo, FP.contenido, FP.fecha_publicacion, " +
@@ -51,11 +50,10 @@ public class ForoDAOImpl implements ForoDAO {
         return publicaciones;
     }
     
-    // Crea publicación
     @Override
     public int crearPublicacion(Foro publicacion) {
         String SQL = "INSERT INTO FORO_PUBLICACION (id_usuario, titulo, contenido, id_producto) " +
-                    "VALUES (?, ?, ?, ?)";
+                     "VALUES (?, ?, ?, ?)";
         Connection conn = null;
         PreparedStatement ps = null;
         ResultSet rs = null;
@@ -82,6 +80,9 @@ public class ForoDAOImpl implements ForoDAO {
                 if (rs.next()) {
                     idGenerado = rs.getInt(1);
                 }
+                if (idGenerado > 0 && !conn.getAutoCommit()) {
+                    conn.commit();
+                }
             }
         } catch (SQLException e) {
             System.err.println("Error al crear la publicación en el foro: " + e.getMessage());
@@ -91,10 +92,11 @@ public class ForoDAOImpl implements ForoDAO {
         return idGenerado;
     }
     
-    // Obtiene publicación por ID
     @Override
     public Foro obtenerPublicacionPorId(int idPublicacion) {
-        String SQL = "SELECT FP.*, U.nombre FROM FORO_PUBLICACION FP JOIN USUARIO U ON FP.id_usuario = U.id_usuario WHERE FP.id_publicacion = ?";
+        String SQL = "SELECT FP.*, U.nombre, " +
+                     "(SELECT COUNT(R.id_respuesta) FROM FORO_RESPUESTA R WHERE R.id_publicacion = FP.id_publicacion) AS num_respuestas " +
+                     "FROM FORO_PUBLICACION FP JOIN USUARIO U ON FP.id_usuario = U.id_usuario WHERE FP.id_publicacion = ?";
         Connection conn = null;
         PreparedStatement ps = null;
         ResultSet rs = null;
@@ -114,6 +116,7 @@ public class ForoDAOImpl implements ForoDAO {
                 p.setContenido(rs.getString("contenido"));
                 p.setFechaPublicacion(rs.getTimestamp("fecha_publicacion").toLocalDateTime());
                 p.setNombreUsuario(rs.getString("nombre"));
+                p.setNumeroRespuestas(rs.getInt("num_respuestas")); 
             }
         } catch (SQLException e) {
             System.err.println("Error al obtener detalle de la publicación: " + e.getMessage());
@@ -123,7 +126,6 @@ public class ForoDAOImpl implements ForoDAO {
         return p;
     }
     
-    // obtiene los comentarios de la publicación
     @Override
     public List<Respuesta> obtenerRespuestasPorPublicacion(int idPublicacion) {
         String SQL = "SELECT R.*, U.nombre FROM FORO_RESPUESTA R JOIN USUARIO U ON R.id_usuario = U.id_usuario WHERE R.id_publicacion = ? ORDER BY R.fecha_respuesta ASC";
@@ -156,43 +158,62 @@ public class ForoDAOImpl implements ForoDAO {
         return respuestas;
     }
     
-    // crear nuevo comentario
     @Override
     public int crearRespuesta(Respuesta respuesta) {
-        String SQL = "INSERT INTO FORO_RESPUESTA (id_publicacion, id_usuario, contenido) VALUES (?, ?, ?)";
+        String SQL_INSERT_RESPUESTA = "INSERT INTO FORO_RESPUESTA (id_publicacion, id_usuario, contenido) VALUES (?, ?, ?)";
+        String SQL_UPDATE_CONTADOR = "UPDATE FORO_PUBLICACION SET numero_respuestas = numero_respuestas + 1 WHERE id_publicacion = ?";
+        
         Connection conn = null;
-        PreparedStatement ps = null;
+        PreparedStatement psInsert = null;
+        PreparedStatement psUpdate = null; 
         ResultSet rs = null;
         int idGenerado = -1;
 
         try {
             conn = ConexionBD.obtenerConexion();
-            ps = conn.prepareStatement(SQL, Statement.RETURN_GENERATED_KEYS);
             
-            ps.setInt(1, respuesta.getIdPublicacion()); 
-            ps.setInt(2, respuesta.getIdUsuario());
-            ps.setString(3, respuesta.getContenido());
+            psInsert = conn.prepareStatement(SQL_INSERT_RESPUESTA, Statement.RETURN_GENERATED_KEYS);
             
-            int filasAfectadas = ps.executeUpdate();
+            psInsert.setInt(1, respuesta.getIdPublicacion()); 
+            psInsert.setInt(2, respuesta.getIdUsuario());
+            psInsert.setString(3, respuesta.getContenido());
+            
+            int filasAfectadas = psInsert.executeUpdate();
             
             if (filasAfectadas > 0) {
-                rs = ps.getGeneratedKeys();
+                rs = psInsert.getGeneratedKeys();
                 if (rs.next()) {
                     idGenerado = rs.getInt(1);
                 }
+                
+                if (idGenerado > 0) {
+                    psUpdate = conn.prepareStatement(SQL_UPDATE_CONTADOR);
+                    psUpdate.setInt(1, respuesta.getIdPublicacion());
+                    psUpdate.executeUpdate();
+                    
+                    if (!conn.getAutoCommit()) {
+                        conn.commit();
+                    }
+                }
             }
         } catch (SQLException e) {
-            System.err.println("Error al crear la respuesta en el foro: " + e.getMessage());
+            if (conn != null) {
+                try {
+                    conn.rollback();
+                } catch (SQLException ex) { System.err.println("Error al intentar rollback: " + ex.getMessage()); }
+            }
+            System.err.println("Error al crear la respuesta o actualizar contador en el foro: " + e.getMessage());
         } finally {
-            ConexionBD.cerrarRecursos(conn, ps, rs);
+            if (psUpdate != null) {
+                try { psUpdate.close(); } catch (SQLException ex) { /* Ignorar el error de cierre */ }
+            }
+            ConexionBD.cerrarRecursos(conn, psInsert, rs); 
         }
         return idGenerado;
     }
     
-    // buscar publicaciones
     @Override
     public List<Foro> buscarPublicaciones(String termino) {
-    // % para realizar una búsqueda parcial con LIKE
     String terminoSQL = "%" + termino + "%";
 
     String SQL = "SELECT FP.id_publicacion, FP.titulo, FP.contenido, FP.fecha_publicacion, U.nombre, " +
@@ -215,6 +236,15 @@ public class ForoDAOImpl implements ForoDAO {
         rs = ps.executeQuery();
         while (rs.next()) {
             Foro p = new Foro();
+            p.setIdPublicacion(rs.getInt("id_publicacion"));
+            p.setTitulo(rs.getString("titulo"));
+            p.setContenido(rs.getString("contenido"));
+            
+            Timestamp ts = rs.getTimestamp("fecha_publicacion");
+            p.setFechaPublicacion(ts.toLocalDateTime());
+            
+            p.setNombreUsuario(rs.getString("nombre"));
+            p.setNumeroRespuestas(rs.getInt("num_respuestas"));
             publicaciones.add(p);
         }
         

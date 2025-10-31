@@ -6,8 +6,12 @@ import com.momofigures.utiles.ConexionBD;
 import java.sql.*;
 import java.util.List;
 import java.math.BigDecimal;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class PedidoDAOImpl implements PedidoDAO {
+
+    private static final Logger logger = LoggerFactory.getLogger(PedidoDAOImpl.class);
 
     @Override
     public int crearPedido(int idUsuario, BigDecimal total, List<ItemCarrito> items) {
@@ -76,17 +80,17 @@ public class PedidoDAOImpl implements PedidoDAO {
             psLimpiar.executeUpdate();
 
             conn.commit();
-            System.out.println("Pedido " + idPedidoGenerado + " creado y stock actualizado.");
+            logger.info("Pedido {} creado y stock actualizado.", idPedidoGenerado);
             return idPedidoGenerado;
 
         } catch (SQLException e) {
-            System.err.println("Error en transacción de creación de pedido (ROLLBACK): " + e.getMessage());
+            logger.error("Error en transacción de creación de pedido (ROLLBACK): {}", e.getMessage(), e);
             if (conn != null) {
                 try {
                     conn.rollback();
-                    System.out.println("Transacción deshecha (Rollback).");
+                    logger.warn("Transacción deshecha (Rollback).");
                 } catch (SQLException ex) {
-                    System.err.println("Error al realizar rollback: " + ex.getMessage());
+                    logger.error("Error al realizar rollback: {}", ex.getMessage(), ex);
                 }
             }
             return -1; 

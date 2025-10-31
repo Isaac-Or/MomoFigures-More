@@ -1,8 +1,12 @@
 package com.momofigures.utiles;
 
 import com.momofigures.modelo.Usuario;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class SesionUsuario {
+    
+    private static final Logger logger = LoggerFactory.getLogger(SesionUsuario.class);
     
     // El patrón Singleton asegura que solo exista una instancia de la sesión
     private static SesionUsuario instancia;
@@ -29,7 +33,7 @@ public class SesionUsuario {
     public void iniciarSesion(Usuario usuario) {
         this.usuarioActual = usuario;
         this.isLogueado = true;
-        System.out.println("Sesión iniciada para: " + usuario.getEmail());
+        logger.info("Sesión iniciada para: {}", usuario.getEmail());
     }
 
     
@@ -38,7 +42,7 @@ public class SesionUsuario {
     public void cerrarSesion() {
         this.usuarioActual = null;
         this.isLogueado = false;
-        System.out.println("Sesión cerrada.");
+        logger.info("Sesión cerrada.");
     }
 
     

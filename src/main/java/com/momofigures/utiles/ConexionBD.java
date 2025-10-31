@@ -5,8 +5,12 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ConexionBD {
+    
+    private static final Logger logger = LoggerFactory.getLogger(ConexionBD.class);
     
     private static final String URL = "jdbc:sqlserver://localhost:1433;databaseName=MomoFiguresDB;encrypt=false;trustServerCertificate=true";
     private static final String USER = "sa";
@@ -17,8 +21,7 @@ public class ConexionBD {
         try {
             Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
         } catch (ClassNotFoundException e) {
-            System.err.println("No se pudo cargar el driver de SQL Server.");
-            e.printStackTrace();
+            logger.error("No se pudo cargar el driver de SQL Server.", e);
         }
     }
 
@@ -31,7 +34,7 @@ public class ConexionBD {
             try {
                 conn.close();
             } catch (SQLException e) {
-                System.err.println("Error al cerrar la conexión: " + e.getMessage());
+                logger.error("Error al cerrar la conexión: {}", e.getMessage(), e);
             }
         }
     }
@@ -42,7 +45,7 @@ public class ConexionBD {
             try {
                 rs.close();
             } catch (SQLException e) {
-                System.err.println("Error al cerrar ResultSet: " + e.getMessage());
+                logger.error("Error al cerrar ResultSet: {}", e.getMessage(), e);
             }
         }
         
@@ -51,7 +54,7 @@ public class ConexionBD {
             try {
                 ps.close();
             } catch (SQLException e) {
-                System.err.println("Error al cerrar PreparedStatement: " + e.getMessage());
+                logger.error("Error al cerrar PreparedStatement: {}", e.getMessage(), e);
             }
         }
         cerrarConexion(conn);

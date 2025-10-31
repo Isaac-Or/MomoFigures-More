@@ -6,8 +6,12 @@ import com.momofigures.utiles.SesionUsuario;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CrearPublicacionFXControlador {
+
+    private static final Logger logger = LoggerFactory.getLogger(CrearPublicacionFXControlador.class);
 
     @FXML private TextField txtTitulo;
     @FXML private TextArea txtContenido;
@@ -25,11 +29,13 @@ public class CrearPublicacionFXControlador {
         
         // Validaciones
         if (!SesionUsuario.getInstancia().isLogueado() || idUsuario == -1) {
+            logger.warn("Intento de publicación sin sesión activa o ID de usuario inválido.");
             lblMensajeError.setText("Error: Debes estar logueado para publicar.");
             return;
         }
         if (titulo.isEmpty() || contenido.isEmpty() || titulo.length() < 5) {
-            lblMensajeError.setText("Por favor, ingresa un título y contenido válidos.");
+            logger.warn("Publicación rechazada: Título o contenido inválido.");
+            lblMensajeError.setText("Por favor, ingresa un título y contenido válidos (mínimo 5 caracteres para el título).");
             return;
         }
 
@@ -43,9 +49,11 @@ public class CrearPublicacionFXControlador {
         int idGenerado = foroDAO.crearPublicacion(nuevaPublicacion);
 
         if (idGenerado > 0) {
+            logger.info("Publicación creada exitosamente. ID: {}", idGenerado);
             mostrarAlerta("Éxito", "Tu publicación ha sido creada con ID: " + idGenerado, Alert.AlertType.INFORMATION);
             handleCancelar(); // Cierra la ventana
         } else {
+            logger.error("Fallo al crear la publicación en la capa DAO.");
             lblMensajeError.setText("Fallo al crear la publicación. Intenta de nuevo.");
         }
     }
