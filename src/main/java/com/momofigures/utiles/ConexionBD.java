@@ -14,7 +14,7 @@ public class ConexionBD {
     
     private static final String URL = "jdbc:sqlserver://localhost:1433;databaseName=MomoFiguresDB;encrypt=false;trustServerCertificate=true";
     private static final String USER = "sa";
-    private static final String PASS = "@G5223435";
+    private static final String PASS = "******";
 
     // Bloque estático para cargar el driver JDBC
     static {
