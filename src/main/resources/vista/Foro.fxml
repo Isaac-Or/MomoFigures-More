@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.momofigures.vista.ForoFXControlador"
+            prefHeight="700.0" prefWidth="1200.0"
+            style="-fx-background-color: #2c3e50;"> <top>
+        <VBox style="-fx-background-color: #34495e; -fx-padding: 10;">
+            <HBox spacing="15" alignment="CENTER_LEFT">
+                <Button text="EMPRESA MOMO" onAction="#regresarAlCatalogo"
+                        style="-fx-font-weight: bold; -fx-text-fill: white; -fx-background-color: transparent; -fx-cursor: hand;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Ofertas" style="-fx-text-fill: white; -fx-background-color: transparent;"/>
+                <Button text="Foros" style="-fx-text-fill: white; -fx-background-color: #1abc9c; -fx-font-weight: bold;"/>
+                <Button text="Exclusivos" style="-fx-text-fill: white; -fx-background-color: transparent;"/>
+                <Button text="Carrito" style="-fx-text-fill: white; -fx-background-color: transparent;" onAction="#irAlCarrito"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <HBox spacing="20" alignment="TOP_CENTER" style="-fx-padding: 20;">
+            
+            <VBox HBox.hgrow="ALWAYS" maxWidth="800" spacing="10">
+                <TabPane fx:id="tabForo" prefHeight="600" tabClosingPolicy="UNAVAILABLE" style="-fx-border-color: #34495e;">
+                    
+                    <Tab text="Foros">
+                        <content>
+                            <VBox fx:id="foroContainer" spacing="5" style="-fx-padding: 10; -fx-background-color: #34495e;">
+                                
+                                <HBox style="-fx-background-color: #2c3e50; -fx-padding: 8;" alignment="CENTER_LEFT">
+                                    <Label text="FORO" HBox.hgrow="ALWAYS" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+                                    <Label text="ÚLTIMO MENSAJE" prefWidth="150" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+                                    <Label text="RESPUESTAS" prefWidth="100" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+                                </HBox>
+                                
+                                <VBox fx:id="listaPublicacionesContainer" spacing="2">
+                                    </VBox>
+                                
+                            </VBox>
+                        </content>
+                    </Tab>
+                    
+                    <Tab text="Foro de productos">
+                        <content><AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" style="-fx-background-color: #34495e;"/>
+                        </content>
+                    </Tab>
+                    
+                    <Tab text="Dudas y Consultas">
+                        <content><AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" style="-fx-background-color: #34495e;"/>
+                        </content>
+                    </Tab>
+                </TabPane>
+                
+                <Label text="Mostrando 1-10 de 263 temas activos" style="-fx-text-fill: #bdc3c7;"/>
+            </VBox>
+            
+            <VBox minWidth="250" maxWidth="250" spacing="15" style="-fx-padding: 10;">
+                
+                    <HBox spacing="5">
+                    <TextField fx:id="txtBusqueda" promptText="Buscar discusiones" HBox.hgrow="ALWAYS"/>
+                    <Button text="🔎" onAction="#handleBuscarPublicaciones" />
+                    </HBox>
+                
+                <Button text="Comenzar una nueva discusión" prefWidth="250" 
+            onAction="#abrirVentanaCreacion"
+            style="-fx-background-color: #1abc9c; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                        
+                <VBox style="-fx-border-color: #7f8c8d; -fx-border-radius: 5; -fx-padding: 10;" spacing="5">
+                    <Label text="Suscribirse al foro" style="-fx-font-weight: bold; -fx-text-fill: #ecf0f1;"/>
+                    <Label text="Suscríbete para recibir una notificación cada vez que se inicie una nueva discusión en el foro." 
+                           wrapText="true" style="-fx-font-size: 11px; -fx-text-fill: #bdc3c7;"/>
+                </VBox>
+                
+            </VBox>
+        </HBox>
+    </center>
+    
+    <bottom>
+        <VBox style="-fx-background-color: #34495e;">
+            <Separator/>
+            <Label text="© EMPRESA MOMO" style="-fx-font-size: 12px; -fx-text-fill: gray; -fx-padding: 10 20 10 20;"/>
+        </VBox>
+    </bottom>
+</BorderPane>

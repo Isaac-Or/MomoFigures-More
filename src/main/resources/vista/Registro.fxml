@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.momofigures.vista.RegistroFXControlador"
+      spacing="10" alignment="CENTER" prefHeight="550" prefWidth="400"
+      style="-fx-border-color: lightgray; -fx-padding: 25;">
+
+    <Label text="Crear Cuenta en MomoFigures" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+    <Separator/>
+    
+    <Label text="Nombre:"/>
+    <TextField fx:id="txtNombre" promptText="Tu nombre"/>
+
+    <Label text="Apellido (Opcional):"/>
+    <TextField fx:id="txtApellido" promptText="Tu apellido"/>
+    
+    <Label text="Teléfono (Opcional):"/>
+    <TextField fx:id="txtTelefono" promptText="9XXXXXXXX"/>
+
+    <Label text="Correo Electrónico:"/>
+    <TextField fx:id="txtEmail" promptText="ejemplo@correo.com"/>
+
+    <Label text="Contraseña:"/>
+    <PasswordField fx:id="txtPassword" promptText="Mínimo 6 caracteres"/>
+    
+    <Label text="Confirmar Contraseña:"/>
+    <PasswordField fx:id="txtConfirmarPassword" promptText="Repite la contraseña"/>
+
+    <Button text="Registrarse" onAction="#handleRegistro" prefWidth="350" 
+            style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold;"/>
+            
+    <Label fx:id="lblMensajeError" text="" style="-fx-text-fill: red; -fx-font-weight: bold;"/>
+    
+    <Hyperlink text="¿Ya tienes cuenta? Inicia sesión." onAction="#navegarALogin"/>
+</VBox>

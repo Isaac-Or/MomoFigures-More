@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.momofigures.vista.CrearPublicacionFXControlador"
+      spacing="15" alignment="TOP_LEFT" prefHeight="450" prefWidth="600"
+      style="-fx-background-color: #34495e; -fx-padding: 20;">
+
+    <Label text="Comenzar Nueva Discusión" style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: white;"/>
+    <Separator style="-fx-background-color: #1abc9c;"/>
+    
+    <Label text="Título del Tema:" style="-fx-text-fill: #ecf0f1;"/>
+    <TextField fx:id="txtTitulo" promptText="Ingresa un título claro y conciso."/>
+
+    <Label text="Contenido:" style="-fx-text-fill: #ecf0f1;"/>
+    <TextArea fx:id="txtContenido" prefHeight="200" promptText="Detalla tu pregunta, duda o comentario aquí."/>
+
+    <HBox alignment="CENTER_RIGHT" spacing="10">
+        <Label fx:id="lblMensajeError" text="" style="-fx-text-fill: #e74c3c; -fx-font-weight: bold;"/>
+        <Button text="Cancelar" onAction="#handleCancelar" style="-fx-background-color: #95a5a6; -fx-text-fill: white;"/>
+        <Button text="Publicar Tema" onAction="#handlePublicar" 
+                style="-fx-background-color: #1abc9c; -fx-text-fill: white; -fx-font-weight: bold;"/>
+    </HBox>
+</VBox>
